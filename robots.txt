@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://setaylabs.org/ev-charger-breaker-calculator/sitemap.xml

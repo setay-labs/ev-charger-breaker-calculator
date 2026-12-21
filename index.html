@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google-site-verification" content="3jApqZOtScn9SAin-lsRWq71JZSx7ffdME8_0mI-U0U" />
+  <title>EV Charger Breaker &amp; Wire Size Calculator (NEC 625) | Setay Labs</title>
+  <meta name="description" content="Calculate the exact NEC Article 625 breaker size, copper or aluminum wire gauge (AWG), voltage drop upsizing, electrical panel headroom, and Level 2 EV charging speed.">
+  <link rel="canonical" href="https://setaylabs.org/ev-charger-breaker-calculator/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="EV Charger Breaker &amp; Wire Size Calculator (NEC 625)">
+  <meta property="og:description" content="Determine NEC 125% breaker sizing, 60C NM-B vs 75C THHN wire gauge, voltage drop upsizing, and panel capacity headroom for your Level 2 EV charger.">
+  <meta property="og:url" content="https://setaylabs.org/ev-charger-breaker-calculator/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="EV Charger Breaker &amp; Wire Size Calculator (NEC 625)">
+  <meta name="twitter:description" content="Instant NEC-based EV charger breaker, AWG wire size, voltage drop, and panel headroom calculator.">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7444032522988220" crossorigin="anonymous"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"EV Charger Breaker & Wire Size Calculator","url":"https://setaylabs.org/ev-charger-breaker-calculator/","applicationCategory":"UtilitiesApplication","operatingSystem":"All","browserRequirements":"Requires JavaScript","description":"Free NEC Article 625 EV charger breaker, wire gauge (AWG), voltage drop, panel headroom, and Level 2 charging speed calculator."}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What size breaker do I need for a 48 amp EV charger?","acceptedAnswer":{"@type":"Answer","text":"Under NEC Article 625.41, an electric vehicle charger is classified as a continuous load and requires a circuit rated at 125% of the charger's maximum output. Multiplying 48 amps by 1.25 equals 60 amps, so a 48A EV charger requires a dedicated 60-amp two-pole circuit breaker and must be hardwired."}},{"@type":"Question","name":"Can I use 6 AWG NM-B Romex for a 60 amp EV charger breaker?","acceptedAnswer":{"@type":"Answer","text":"No. Under NEC Table 310.16, 6 AWG copper NM-B (Romex) is limited to the 60 degree Celsius column, which has a maximum ampacity of 55 amps. Because 55 amps is below 60 amps and NEC 240.4(B) does not permit rounding up when a 55A circuit is loaded to 48A continuous (48 x 1.25 = 60A), you must use 4 AWG copper NM-B (70A) or switch to 6 AWG copper THHN/THWN-2 in conduit (65A at 75 degrees Celsius)."}},{"@type":"Question","name":"Why does a NEMA 14-50 outlet cap EV charging at 40 amps?","acceptedAnswer":{"@type":"Answer","text":"A NEMA 14-50 receptacle is rated for 50 amps maximum. Applying the NEC 80% continuous-load limit (50A x 0.80) restricts continuous EV charging on a 50A circuit to 40 amps. Any EVSE operating above 40 amps continuous—such as a 48A or 80A unit—must be hardwired rather than plugged into a NEMA 14-50 outlet."}},{"@type":"Question","name":"Does a NEMA 14-50 EV charger outlet require a GFCI breaker?","acceptedAnswer":{"@type":"Answer","text":"Yes. Under NEC 625.54 and NEC 210.8(F), all 125-volt through 250-volt receptacles installed for electric vehicle charging in garages or outdoors require ground-fault circuit-interrupter (GFCI) personnel protection. Hardwired EV chargers typically rely on built-in CCID20 protection and do not require an external GFCI breaker in most jurisdictions, though local amendments vary."}},{"@type":"Question","name":"When should I upsize EV charger wire for voltage drop?","acceptedAnswer":{"@type":"Answer","text":"The National Electrical Code Informational Note in 210.19 recommends keeping branch-circuit voltage drop at or below 3.0% to protect equipment efficiency and minimize heat loss. On long runs—typically over 100 feet at 40A to 48A—6 AWG or 8 AWG copper can exceed 3% voltage drop, requiring a step up to the next larger AWG conductor."}},{"@type":"Question","name":"Can I install a 48A EV charger on a 100-amp electrical panel?","acceptedAnswer":{"@type":"Answer","text":"Often a 100-amp panel does not have enough spare capacity for a full 48A (60A breaker) continuous load alongside existing HVAC, range, and dryer loads. If your projected load exceeds 80% of the panel rating or the full 100A rating, you can lower the EVSE dip-switch setting to 24A or 32A, install an NEC 625.42 Energy Management System (EVEMS), or upgrade your service panel."}}]}</script>
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --border-light: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --primary: #0F4C81;
+      --primary-hover: #0B3B66;
+      --pass: #0F766E;
+      --pass-bg: #F0FDFA;
+      --warn: #B45309;
+      --warn-bg: #FFFBEB;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .site-nav { max-width: 1120px; margin: 0 auto; padding: 6px 16px 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; border-bottom: 1px solid #E2E8F0; background-color: #FFFFFF; }
+    .site-nav a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 6px; color: #475569; text-decoration: none; font-size: 0.92rem; font-weight: 500; border-radius: 6px; transition: color 0.15s ease, background-color 0.15s ease; }
+    .site-nav a.brand { font-weight: 700; color: #0F172A; margin-right: auto; padding-left: 0; }
+    .site-nav a:hover, .site-nav a.active { color: #0F4C81; }
+    .site-nav a.active { font-weight: 700; }
+    .portfolio-bar { background-color: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 16px 20px; margin-top: 24px; text-align: center; box-shadow: var(--shadow); }
+    .portfolio-bar h3 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin: 0 0 12px; }
+    .portfolio-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .portfolio-pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; min-height: 44px; background-color: var(--bg-canvas); border: 1px solid var(--border-strong); border-radius: 8px; color: var(--text-main); text-decoration: none; font-size: 0.85rem; font-weight: 500; transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease; }
+    .portfolio-pill:hover { border-color: var(--primary); background-color: #EFF6FF; color: var(--primary); }
+    .portfolio-pill.current { border-color: var(--primary); background-color: #EFF6FF; color: var(--primary); font-weight: 700; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px; }
+    header.page-header { margin-bottom: 24px; }
+    header.page-header h1 { margin: 0 0 8px; font-size: clamp(1.65rem, 3vw, 2.25rem); line-height: 1.2; color: var(--text-main); letter-spacing: -0.02em; }
+    header.page-header p { margin: 0; color: var(--text-muted); max-width: 780px; font-size: 1.02rem; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .preset-btn { background: var(--bg-card); border: 1px solid var(--border-strong); color: var(--text-main); border-radius: 999px; padding: 8px 16px; min-height: 44px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: background-color 0.15s, border-color 0.15s, color 0.15s; }
+    .preset-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .preset-btn.active { background-color: var(--primary); border-color: var(--primary); color: #FFFFFF; }
+    .calc-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 24px; align-items: start; }
+    .calc-grid > * { min-width: 0; }
+    .card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; }
+    .card h2 { margin: 0 0 16px; font-size: 1.2rem; color: var(--text-main); border-bottom: 1px solid var(--border-light); padding-bottom: 10px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { font-size: 0.88rem; font-weight: 600; color: var(--text-main); }
+    .hint { font-size: 0.78rem; color: var(--text-muted); }
+    input[type="number"], select { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--border-strong); border-radius: 8px; background-color: #FFFFFF; color: var(--text-main); font-size: 1rem; font-variant-numeric: tabular-nums; }
+    input[type="number"]:focus, select:focus { outline: 2px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
+    .range-wrap { display: flex; align-items: center; gap: 12px; }
+    input[type="range"] { flex: 1; min-height: 44px; accent-color: var(--primary); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi-box { background: var(--bg-canvas); border: 1px solid var(--border-light); border-radius: 8px; padding: 12px 14px; min-width: 0; }
+    .kpi-label { font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-muted); margin-bottom: 4px; }
+    .kpi-value { font-size: 1.55rem; font-weight: 700; color: var(--primary); line-height: 1.2; }
+    .kpi-sub { font-size: 0.8rem; color: var(--text-muted); margin-top: 3px; }
+    .status-banner { border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; font-size: 0.92rem; font-weight: 600; border: 1px solid transparent; }
+    .status-pass { background-color: var(--pass-bg); color: var(--pass); border-color: #99F6E4; }
+    .status-warn { background-color: var(--warn-bg); color: var(--warn); border-color: #FDE68A; }
+    .status-danger { background-color: var(--danger-bg); color: var(--danger); border-color: #FECACA; }
+    .spec-list { margin: 0 0 16px; padding: 0; list-style: none; border-top: 1px solid var(--border-light); }
+    .spec-list li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border-light); font-size: 0.93rem; }
+    .spec-list li span:first-child { color: var(--text-muted); }
+    .spec-list li strong { text-align: right; color: var(--text-main); }
+    .notice-box { background-color: var(--warn-bg); border: 1px solid #FDE68A; color: var(--warn); border-radius: 8px; padding: 10px 12px; font-size: 0.88rem; margin-bottom: 12px; }
+    .notice-box.hidden { display: none; }
+    .action-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn-primary, .btn-secondary { min-height: 44px; padding: 10px 16px; border-radius: 8px; font-size: 0.92rem; font-weight: 600; cursor: pointer; border: 1px solid transparent; flex: 1 1 160px; }
+    .btn-primary { background-color: var(--primary); color: #FFFFFF; }
+    .btn-primary:hover { background-color: var(--primary-hover); }
+    .btn-secondary { background-color: var(--bg-card); color: var(--text-main); border-color: var(--border-strong); }
+    .btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+    .diagram-card { margin-top: 24px; }
+    .diagram-wrap { width: 100%; overflow-x: auto; }
+    .diagram-wrap svg { width: 100%; min-width: 580px; height: auto; display: block; }
+    .guide-content { margin-top: 28px; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius); box-shadow: var(--shadow); padding: 28px 24px; }
+    .guide-content h2 { margin-top: 28px; margin-bottom: 12px; font-size: 1.35rem; color: var(--text-main); border-bottom: 1px solid var(--border-light); padding-bottom: 8px; }
+    .guide-content h2:first-child { margin-top: 0; }
+    .guide-content h3 { margin-top: 20px; margin-bottom: 8px; font-size: 1.08rem; color: var(--primary); }
+    .guide-content p, .guide-content li { color: var(--text-main); font-size: 0.98rem; }
+    .table-scroll { overflow-x: auto; margin: 16px 0; }
+    table.nec-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+    table.nec-table th, table.nec-table td { border: 1px solid var(--border-light); padding: 10px 12px; text-align: left; }
+    table.nec-table th { background-color: var(--bg-canvas); font-weight: 700; color: var(--text-main); }
+    .faq-item { padding: 14px 0; border-bottom: 1px solid var(--border-light); }
+    .faq-item:last-child { border-bottom: none; }
+    .faq-item h3 { margin-top: 0; }
+    .sources-list a { color: var(--primary); word-break: break-word; }
+    .mobile-quick-dock { display: none; }
+    footer.site-footer { margin-top: 36px; padding: 24px 16px; border-top: 1px solid var(--border-light); background: var(--bg-card); color: var(--text-muted); font-size: 0.88rem; }
+    .footer-inner { max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 20px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+    .footer-links a { color: var(--primary); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+    .footer-links a:hover { text-decoration: underline; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 768px) {
+      body { padding-bottom: 96px; }
+      .form-grid, .kpi-grid { grid-template-columns: minmax(0, 1fr); }
+      .mobile-quick-dock { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: #0F172A; color: #FFFFFF; padding: 10px 16px; border-top: 2px solid var(--primary); justify-content: space-between; align-items: center; gap: 12px; box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.15); }
+      .dock-stats { display: flex; gap: 14px; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+      .dock-stats strong { display: block; font-size: 1.05rem; color: #93C5FD; }
+      .dock-btn { background: var(--primary); color: #FFFFFF; border: none; border-radius: 8px; padding: 10px 14px; min-height: 44px; font-weight: 600; font-size: 0.88rem; cursor: pointer; white-space: nowrap; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="site-nav" aria-label="Main">
+    <a class="brand" href="https://setaylabs.org/">Setay Labs</a>
+    <a href="https://setaylabs.org/#calculators">Calculators</a>
+    <a href="https://setaylabs.org/#electrical-trades">Electrical &amp; Trades</a>
+    <a href="https://setaylabs.org/#finance-tax">Finance &amp; Tax</a>
+    <a href="https://setaylabs.org/guides/">Guides</a>
+    <a href="https://setaylabs.org/about/">About</a>
+  </nav>
+  <main class="container">
+    <header class="page-header">
+      <h1>EV Charger Breaker &amp; Wire Size Calculator</h1>
+      <p>Size your Level 2 EVSE circuit breaker, copper or aluminum conductor AWG, voltage drop upsizing, and electrical panel headroom using National Electrical Code (NEC Article 625, Table 310.16, and Chapter 9 Table 8) rules.</p>
+    </header>
+
+    <div class="preset-row" role="group" aria-label="Common EV Charger Presets">
+      <button type="button" class="preset-btn" data-preset="32a-plugin">32A Plug-In</button>
+      <button type="button" class="preset-btn" data-preset="40a-nema">40A NEMA 14-50</button>
+      <button type="button" class="preset-btn active" data-preset="48a-hardwired">48A Hardwired</button>
+      <button type="button" class="preset-btn" data-preset="100a-24a">100A Panel 24A</button>
+    </div>
+
+    <div class="calc-grid">
+      <section class="card" aria-labelledby="inputs-heading">
+        <h2 id="inputs-heading">Circuit &amp; Panel Inputs</h2>
+        <form id="evCalcForm" class="form-grid" onsubmit="return false;">
+          <div class="form-group full">
+            <label for="chargerAmps">EV Charger Output (Amps): <span id="chargerAmpsDisplay" class="tabular">48 A</span></label>
+            <div class="range-wrap">
+              <input type="range" id="chargerAmpsRange" min="12" max="80" step="1" value="48" aria-label="EV Charger Output Slider">
+              <input type="number" id="chargerAmps" min="12" max="80" step="1" value="48" style="max-width: 96px;">
+            </div>
+            <span class="hint">Continuous EVSE current (12A to 80A). NEMA 14-50 receptacles cap at 40A continuous.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="installType">Installation Type</label>
+            <select id="installType">
+              <option value="hardwired" selected>Hardwired EVSE</option>
+              <option value="nema1450">NEMA 14-50 Receptacle</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="voltage">System Voltage</label>
+            <select id="voltage">
+              <option value="240" selected>240V (Residential Split-Phase)</option>
+              <option value="208">208V (Commercial / Multi-Family)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="conductor">Conductor Material</label>
+            <select id="conductor">
+              <option value="copper" selected>Copper (Cu)</option>
+              <option value="aluminum">Aluminum (Al)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="wiringMethod">Wiring Method &amp; Temp Rating</label>
+            <select id="wiringMethod">
+              <option value="thhn75" selected>THHN / THWN-2 in Conduit (75°C)</option>
+              <option value="nmb60">NM-B / UF-B Cable (60°C)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="runLengthFt">One-Way Wire Run (Feet)</label>
+            <input type="number" id="runLengthFt" min="1" max="500" step="1" value="50">
+          </div>
+
+          <div class="form-group">
+            <label for="panelAmps">Main Panel Rating (Amps)</label>
+            <input type="number" id="panelAmps" min="60" max="400" step="10" value="200">
+          </div>
+
+          <div class="form-group">
+            <label for="existingLoadAmps">Existing Panel Load (Amps)</label>
+            <input type="number" id="existingLoadAmps" min="0" max="350" step="1" value="65">
+          </div>
+
+          <div class="form-group">
+            <label for="miPerKwh">Vehicle Efficiency (mi per kWh)</label>
+            <input type="number" id="miPerKwh" min="1.5" max="6.0" step="0.1" value="3.2">
+          </div>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="results-heading">
+        <h2 id="results-heading">NEC Sizing &amp; Capacity Results</h2>
+
+        <div id="panelStatusBanner" class="status-banner status-pass">
+          Sufficient Headroom
+        </div>
+
+        <div id="nemaCapNotice" class="notice-box hidden"></div>
+        <div id="vdropNotice" class="notice-box hidden"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">2-Pole Breaker</div>
+            <div class="kpi-value tabular" id="resBreaker">60 A</div>
+            <div class="kpi-sub tabular" id="resContinuous">125% Load: 60.0 A</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Recommended Wire</div>
+            <div class="kpi-value tabular" id="resAwg">6 AWG Cu</div>
+            <div class="kpi-sub tabular" id="resAmpacity">Ampacity: 65 A (75°C)</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Voltage Drop</div>
+            <div class="kpi-value tabular" id="resVdrop">0.98%</div>
+            <div class="kpi-sub tabular" id="resVdropVolts">2.36 V at 50 ft</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Charging Speed</div>
+            <div class="kpi-value tabular" id="resSpeed">36.9 mi per hr</div>
+            <div class="kpi-sub tabular" id="resPower">11.52 kW (295 mi in 8h)</div>
+          </div>
+        </div>
+
+        <ul class="spec-list">
+          <li><span>Effective Charger Output</span><strong class="tabular" id="specEffectiveAmps">48 A</strong></li>
+          <li><span>Base Conductor (Before V-Drop)</span><strong class="tabular" id="specBaseAwg">6 AWG Cu</strong></li>
+          <li><span>GFCI Breaker Required (NEC 625.54)</span><strong id="specGfci">No (Hardwired)</strong></li>
+          <li><span>Projected Panel Load (Existing + EV)</span><strong class="tabular" id="specProjected">113 A of 200 A (80% cap: 160 A)</strong></li>
+          <li><span>Remaining 80% Headroom</span><strong class="tabular" id="specHeadroom">+47.0 A</strong></li>
+        </ul>
+
+        <div class="action-row">
+          <button type="button" id="copySpecBtn" class="btn-primary">Copy Spec Sheet</button>
+          <button type="button" id="copyLinkBtn" class="btn-secondary">Copy Share Link</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="card diagram-card" aria-labelledby="diagram-heading">
+      <h2 id="diagram-heading">EV Branch Circuit Architecture (NEC Article 625)</h2>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 820 190" role="img" aria-label="Diagram showing Main Panel feeding a 2-Pole Breaker sized at 125%, connected via AWG conductors with under 3% voltage drop to either a Hardwired EVSE or NEMA 14-50 GFCI receptacle.">
+          <rect x="0" y="0" width="820" height="190" fill="#F8FAFC" rx="8"/>
+          <rect x="18" y="32" width="160" height="126" rx="8" fill="#FFFFFF" stroke="#0F4C81" stroke-width="2"/>
+          <text x="98" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">Main Panel</text>
+          <text x="98" y="88" text-anchor="middle" font-size="12" fill="#475569" id="svgPanelText">200A Service</text>
+          <text x="98" y="110" text-anchor="middle" font-size="11" fill="#0F766E" id="svgHeadroomText">80% Cap: 160A</text>
+          <text x="98" y="134" text-anchor="middle" font-size="11" fill="#475569">NEC 220 / 625.42</text>
+
+          <line x1="178" y1="95" x2="220" y2="95" stroke="#0F4C81" stroke-width="2.5"/>
+          <polygon points="220,90 230,95 220,100" fill="#0F4C81"/>
+
+          <rect x="230" y="32" width="168" height="126" rx="8" fill="#FFFFFF" stroke="#0F4C81" stroke-width="2"/>
+          <text x="314" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">2-Pole Breaker</text>
+          <text x="314" y="88" text-anchor="middle" font-size="12" font-weight="700" fill="#0F4C81" id="svgBreakerText">60A (125% Rule)</text>
+          <text x="314" y="110" text-anchor="middle" font-size="11" fill="#475569" id="svgGfciText">Standard Breaker</text>
+          <text x="314" y="134" text-anchor="middle" font-size="11" fill="#475569">NEC 625.41</text>
+
+          <line x1="398" y1="95" x2="440" y2="95" stroke="#0F4C81" stroke-width="2.5"/>
+          <polygon points="440,90 450,95 440,100" fill="#0F4C81"/>
+
+          <rect x="450" y="32" width="168" height="126" rx="8" fill="#FFFFFF" stroke="#0F4C81" stroke-width="2"/>
+          <text x="534" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">Conductor Run</text>
+          <text x="534" y="88" text-anchor="middle" font-size="12" font-weight="700" fill="#0F4C81" id="svgAwgText">6 AWG Cu (75°C)</text>
+          <text x="534" y="110" text-anchor="middle" font-size="11" fill="#475569" id="svgVdropText">50 ft | 0.98% V-Drop</text>
+          <text x="534" y="134" text-anchor="middle" font-size="11" fill="#475569">NEC 310.16 &amp; Ch. 9</text>
+
+          <line x1="618" y1="95" x2="652" y2="95" stroke="#0F4C81" stroke-width="2.5"/>
+          <polygon points="652,90 662,95 652,100" fill="#0F4C81"/>
+
+          <rect x="662" y="32" width="140" height="126" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>
+          <text x="732" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A" id="svgEndpointTitle">Hardwired EVSE</text>
+          <text x="732" y="88" text-anchor="middle" font-size="12" font-weight="700" fill="#0F766E" id="svgAmpsText">48A @ 240V</text>
+          <text x="732" y="110" text-anchor="middle" font-size="11" fill="#475569" id="svgKwText">11.52 kW</text>
+          <text x="732" y="134" text-anchor="middle" font-size="11" fill="#475569">CCID20 / GFCI</text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="guide-content" aria-labelledby="methodology-heading">
+      <h2 id="methodology-heading">Methodology &amp; NEC Scope</h2>
+      <p>Installing a Level 2 electric vehicle charger (EVSE) requires sizing three distinct electrical components together: the overcurrent protective device (two-pole circuit breaker), the branch-circuit conductors (wire gauge and insulation temperature rating), and the existing service panel capacity. Unlike intermittent household appliances such as garbage disposals or microwaves, an EV charger draws peak current for three or more consecutive hours. Because of that sustained thermal load, National Electrical Code (NEC) Article 625.41 classifies EV charging as a <strong>continuous load</strong>.</p>
+      <p>This calculator applies the <strong>125% continuous load multiplier</strong> to your charger's maximum amperage setting and selects the smallest standard two-pole breaker from NEC 240.6(A) (20A, 25A, 30A, 35A, 40A, 45A, 50A, 60A, 70A, 80A, 90A, or 100A) that meets or exceeds that requirement. If you choose a <strong>NEMA 14-50 receptacle</strong>, the NEC 80% continuous-load limit on a 50-amp outlet caps continuous charging at 40 amps, and NEC 625.54 / 210.8(F) mandates GFCI breaker protection. Any charger set above 40 amps continuous must be hardwired.</p>
+      <p>Next, the engine checks conductor ampacity against <strong>NEC Table 310.16</strong>. A frequent mistake in residential garages is assuming 6 AWG Romex (NM-B) can feed a 60-amp breaker. Under NEC 334.80, NM-B cable is restricted to the 60°C ampacity column, where 6 AWG copper is rated for only 55 amps. To support a 60-amp breaker for a 48A hardwired charger, you must either step up to 4 AWG copper NM-B (70A) or run 6 AWG copper THHN/THWN-2 conductors inside conduit, which are rated at 65 amps in the 75°C column. Small-conductor overcurrent limits from NEC 240.4(D) (20A max for 12 AWG copper, 30A max for 10 AWG copper) are also enforced.</p>
+      <p>Finally, the calculator evaluates two-way circuit <strong>voltage drop</strong> using NEC Chapter 9 Table 8 DC resistance values at 75°C. If the calculated voltage drop exceeds the NEC 210.19 Informational Note threshold of 3.0%, the engine automatically upsizes the wire gauge step by step until voltage drop falls at or below 3.0% (up to 1 AWG). It also compares your existing panel load plus the EV charger current against 80% of your main panel rating to flag tight margins or the need for an NEC 625.42 Energy Management System (EVEMS). Note that local Authorities Having Jurisdiction (AHJs) may enforce specific NEC edition amendments, conduit fill derating for more than three current-carrying conductors, or ambient temperature correction factors above 30°C (86°F).</p>
+
+
+      <h3>Copper vs. Aluminum Conductors and Hardwired vs. NEMA 14-50</h3>
+      <p>While copper conductors are standard for short garage runs due to their smaller outer diameter and universal terminal compatibility, aluminum conductors (such as XHHW-2 or SER cable) can reduce material cost on long detached-garage or subpanel feeders. Whenever you select aluminum, remember that NEC Table 310.16 requires stepping up one or two AWG sizes compared to copper for the same breaker rating, and the EVSE or receptacle terminals must be explicitly dual-rated <strong>AL/CU</strong> and torqued to manufacturer specifications with an antioxidant compound if required. Most Level 2 wall connectors only accept copper conductors directly at the unit, so aluminum is typically landed in a local disconnect or subpanel first.</p>
+      <p>Choosing between a hardwired EVSE and a NEMA 14-50 outlet also affects reliability and cost. Hardwiring eliminates the plug-in receptacle and external GFCI breaker, supports full 48A to 80A charging speeds, and removes a common thermal failure point caused by inexpensive non-EV-rated outlets. If you opt for a NEMA 14-50 receptacle, always specify a heavy-duty industrial-grade outlet rated for continuous EV duty alongside the required GFCI breaker.</p>
+
+      <div class="table-scroll">
+        <table class="nec-table" aria-label="NEC 310.16 Ampacity and Chapter 9 Table 8 Resistance Reference">
+          <thead>
+            <tr>
+              <th>Wire Size (AWG)</th>
+              <th>Cu 60°C (NM-B)</th>
+              <th>Cu 75°C (THHN)</th>
+              <th>Al 60°C</th>
+              <th>Al 75°C</th>
+              <th>Cu Ohms per 1,000 ft</th>
+              <th>Al Ohms per 1,000 ft</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>12 AWG</td><td>20 A</td><td>25 A (20A cap)</td><td>15 A</td><td>20 A</td><td>1.98</td><td>3.25</td></tr>
+            <tr><td>10 AWG</td><td>30 A</td><td>35 A (30A cap)</td><td>25 A</td><td>30 A</td><td>1.24</td><td>2.04</td></tr>
+            <tr><td>8 AWG</td><td>40 A</td><td>50 A</td><td>35 A</td><td>40 A</td><td>0.778</td><td>1.28</td></tr>
+            <tr><td>6 AWG</td><td>55 A</td><td>65 A</td><td>40 A</td><td>50 A</td><td>0.491</td><td>0.808</td></tr>
+            <tr><td>4 AWG</td><td>70 A</td><td>85 A</td><td>55 A</td><td>65 A</td><td>0.308</td><td>0.508</td></tr>
+            <tr><td>3 AWG</td><td>85 A</td><td>100 A</td><td>65 A</td><td>75 A</td><td>0.245</td><td>0.403</td></tr>
+            <tr><td>2 AWG</td><td>95 A</td><td>115 A</td><td>75 A</td><td>90 A</td><td>0.194</td><td>0.319</td></tr>
+            <tr><td>1 AWG</td><td>110 A</td><td>130 A</td><td>85 A</td><td>100 A</td><td>0.154</td><td>0.253</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Worked Examples</h2>
+
+      <h3>Example 1: 48A Hardwired Charger with 6 AWG Copper THHN in Conduit</h3>
+      <p>A homeowner installs a 48A hardwired Level 2 charger at 240V in an attached garage, 50 feet from a 200A main panel that has 65A of existing calculated load. Multiplying 48A by 1.25 yields 60.0A continuous load, requiring a <strong>60-amp two-pole breaker</strong>. Using 75°C-rated copper THHN/THWN-2 in EMT or PVC conduit, <strong>6 AWG copper</strong> provides 65A of ampacity, which satisfies the 60A breaker requirement. Over a 50-foot one-way run, two-way voltage drop is 2.36V (<strong>0.98%</strong>), well under the 3.0% limit. Total projected panel load is 113A (within the 160A 80% threshold), delivering 11.52 kW or roughly 36.9 miles of range per hour at 3.2 miles per kWh.</p>
+
+      <h3>Example 2: 48A Hardwired Charger Using NM-B (Romex) Cable — Why 4 AWG Is Required</h3>
+      <p>Using the exact same 48A hardwired charger, 240V supply, and 50-foot run, suppose the installer chooses standard copper NM-B cable instead of conduit. Because NM-B is capped at the 60°C column of NEC Table 310.16, 6 AWG copper NM-B is rated for only 55A—which is less than the 60A breaker required for a 48A continuous load. The calculator automatically steps up to <strong>4 AWG copper NM-B</strong> (70A ampacity). As a bonus, the larger 4 AWG conductor cuts the 50-foot voltage drop to 1.48V (<strong>0.62%</strong>).</p>
+
+      <h3>Example 3: 40A NEMA 14-50 Outlet at 140 Feet on a 100A Panel</h3>
+      <p>A driver wants a NEMA 14-50 outlet in a detached garage 140 feet from an older 100A panel with 65A of existing load, using copper THHN in conduit at 240V. The NEMA 14-50 receptacle limits continuous charging to 40A (40A x 1.25 = <strong>50A GFCI breaker</strong>). Base ampacity at 75°C would allow 8 AWG copper (50A), but at 140 feet, 8 AWG suffers a 3.63% voltage drop (8.71V), exceeding the 3.0% target. The calculator upsizes the wire to <strong>6 AWG copper</strong>, lowering voltage drop to 2.29% (5.50V). However, 65A existing + 40A EV = 105A projected load, which exceeds the 100A panel rating and triggers the <strong>Exceeds Panel Rating — Upgrade or EVEMS Required</strong> warning.</p>
+
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        
+        <div class="faq-item">
+          <h3>What size breaker do I need for a 48 amp EV charger?</h3>
+          <p>Under NEC Article 625.41, an electric vehicle charger is classified as a continuous load and requires a circuit rated at 125% of the charger's maximum output. Multiplying 48 amps by 1.25 equals 60 amps, so a 48A EV charger requires a dedicated 60-amp two-pole circuit breaker and must be hardwired.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Can I use 6 AWG NM-B Romex for a 60 amp EV charger breaker?</h3>
+          <p>No. Under NEC Table 310.16, 6 AWG copper NM-B (Romex) is limited to the 60 degree Celsius column, which has a maximum ampacity of 55 amps. Because 55 amps is below 60 amps and NEC 240.4(B) does not permit rounding up when a 55A circuit is loaded to 48A continuous (48 x 1.25 = 60A), you must use 4 AWG copper NM-B (70A) or switch to 6 AWG copper THHN/THWN-2 in conduit (65A at 75 degrees Celsius).</p>
+        </div>
+        <div class="faq-item">
+          <h3>Why does a NEMA 14-50 outlet cap EV charging at 40 amps?</h3>
+          <p>A NEMA 14-50 receptacle is rated for 50 amps maximum. Applying the NEC 80% continuous-load limit (50A x 0.80) restricts continuous EV charging on a 50A circuit to 40 amps. Any EVSE operating above 40 amps continuous—such as a 48A or 80A unit—must be hardwired rather than plugged into a NEMA 14-50 outlet.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Does a NEMA 14-50 EV charger outlet require a GFCI breaker?</h3>
+          <p>Yes. Under NEC 625.54 and NEC 210.8(F), all 125-volt through 250-volt receptacles installed for electric vehicle charging in garages or outdoors require ground-fault circuit-interrupter (GFCI) personnel protection. Hardwired EV chargers typically rely on built-in CCID20 protection and do not require an external GFCI breaker in most jurisdictions, though local amendments vary.</p>
+        </div>
+        <div class="faq-item">
+          <h3>When should I upsize EV charger wire for voltage drop?</h3>
+          <p>The National Electrical Code Informational Note in 210.19 recommends keeping branch-circuit voltage drop at or below 3.0% to protect equipment efficiency and minimize heat loss. On long runs—typically over 100 feet at 40A to 48A—6 AWG or 8 AWG copper can exceed 3% voltage drop, requiring a step up to the next larger AWG conductor.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Can I install a 48A EV charger on a 100-amp electrical panel?</h3>
+          <p>Often a 100-amp panel does not have enough spare capacity for a full 48A (60A breaker) continuous load alongside existing HVAC, range, and dryer loads. If your projected load exceeds 80% of the panel rating or the full 100A rating, you can lower the EVSE dip-switch setting to 24A or 32A, install an NEC 625.42 Energy Management System (EVEMS), or upgrade your service panel.</p>
+        </div>
+      </div>
+
+      <h2>Primary Engineering &amp; Code Sources</h2>
+      <ul class="sources-list">
+        <li>U.S. Department of Energy Alternative Fuels Data Center — Home Charging Basics: <a href="https://afdc.energy.gov/fuels/electricity_charging_home" target="_blank" rel="noopener noreferrer">https://afdc.energy.gov/fuels/electricity_charging_home</a></li>
+        <li>ENERGY STAR Certified EV Chargers &amp; Efficiency Specifications: <a href="https://www.energystar.gov/products/ev_chargers" target="_blank" rel="noopener noreferrer">https://www.energystar.gov/products/ev_chargers</a></li>
+        <li>NFPA 70 (National Electrical Code) Official Standards Portal: <a href="https://www.nfpa.org/codes-and-standards/nfpa-70-standard-development/70" target="_blank" rel="noopener noreferrer">https://www.nfpa.org/codes-and-standards/nfpa-70-standard-development/70</a></li>
+        <li>U.S. EPA &amp; DOE FuelEconomy.gov EV Efficiency Reference: <a href="https://www.fueleconomy.gov/" target="_blank" rel="noopener noreferrer">https://www.fueleconomy.gov/</a></li>
+      </ul>
+    </section>
+    <nav class="portfolio-bar" aria-label="Setay Labs Utility Network">
+      <h3>More Free Calculators &amp; Utilities by Setay Labs</h3>
+      <div class="portfolio-links">
+        <a href="https://setaylabs.org/" class="portfolio-pill">Setay Labs Home</a>
+        <a href="https://setaylabs.org/solar-battery-calculator/" class="portfolio-pill">Solar &amp; Battery Bank</a>
+        <a href="https://setaylabs.org/ev-charger-breaker-calculator/" class="portfolio-pill current" aria-current="page">EV Charger Breaker &amp; Panel</a>
+        <a href="https://setaylabs.org/mini-split-btu-calculator/" class="portfolio-pill">Mini-Split BTU &amp; Tonnage</a>
+        <a href="https://setaylabs.org/voltage-drop-wire-size-calculator/" class="portfolio-pill">NEC Voltage Drop &amp; Wire Size</a>
+        <a href="https://setaylabs.org/roof-snow-load-calculator/" class="portfolio-pill">Roof Snow Load</a>
+        <a href="https://setaylabs.org/concrete-slab-bag-calculator/" class="portfolio-pill">Concrete Slab &amp; Bags</a>
+        <a href="https://setaylabs.org/freelance-hourly-rate-calculator/" class="portfolio-pill">Freelance Hourly &amp; Day Rate</a>
+        <a href="https://setaylabs.org/section-179-depreciation-calculator/" class="portfolio-pill">Section 179 Depreciation</a>
+        <a href="https://setaylabs.org/mileage-per-diem-deduction-calculator/" class="portfolio-pill">1099 Mileage &amp; Per Diem</a>
+        <a href="https://setaylabs.org/prorated-salary-calculator/" class="portfolio-pill">Prorated Salary &amp; Paycheck</a>
+      </div>
+    </nav>
+  </main>
+  <aside class="mobile-quick-dock" aria-label="Quick Calculation Summary">
+    <div class="dock-stats">
+      <div>Breaker<strong id="dockBreaker">60 A</strong></div>
+      <div>Wire<strong id="dockAwg">6 AWG Cu</strong></div>
+      <div>V-Drop<strong id="dockVdrop">0.98%</strong></div>
+    </div>
+    <button type="button" id="dockCopyBtn" class="dock-btn">Copy Spec</button>
+  </aside>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>&copy; 2026 Setay Labs. Educational NEC sizing tool — always verify with a licensed electrician and your local Authority Having Jurisdiction (AHJ).</div>
+      <div class="footer-links">
+        <a href="/about/">About</a>
+        <a href="/contact/">Contact</a>
+        <a href="/privacy/">Privacy &amp; Cookie Policy</a>
+        <a href="/terms/">Terms of Use</a>
+        <a href="/advertising-disclosure/">Advertising &amp; Affiliate Disclosure</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var BREAKER_SIZES = [20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100];
+      var AWG_ORDER = [12, 10, 8, 6, 4, 3, 2, 1];
+
+      var AMPACITY = {
+        copper: {
+          nmb60:  [20, 30, 40, 55, 70, 85, 95, 110],
+          thhn75: [25, 35, 50, 65, 85, 100, 115, 130]
+        },
+        aluminum: {
+          nmb60:  [15, 25, 35, 40, 55, 65, 75, 85],
+          thhn75: [20, 30, 40, 50, 65, 75, 90, 100]
+        }
+      };
+
+      var SMALL_CONDUCTOR_CAP = {
+        copper: { 12: 20, 10: 30 },
+        aluminum: { 12: 15, 10: 25 }
+      };
+
+      var RESISTANCE_PER_1000FT = {
+        copper:   { 12: 1.98, 10: 1.24, 8: 0.778, 6: 0.491, 4: 0.308, 3: 0.245, 2: 0.194, 1: 0.154 },
+        aluminum: { 12: 3.25, 10: 2.04, 8: 1.28,  6: 0.808, 4: 0.508, 3: 0.403, 2: 0.319, 1: 0.253 }
+      };
+
+      var PRESETS = {
+        "32a-plugin": {
+          chargerAmps: 32, installType: "nema1450", voltage: 240,
+          conductor: "copper", wiringMethod: "thhn75", runLengthFt: 50,
+          panelAmps: 200, existingLoadAmps: 65, miPerKwh: 3.2
+        },
+        "40a-nema": {
+          chargerAmps: 40, installType: "nema1450", voltage: 240,
+          conductor: "copper", wiringMethod: "thhn75", runLengthFt: 50,
+          panelAmps: 200, existingLoadAmps: 65, miPerKwh: 3.2
+        },
+        "48a-hardwired": {
+          chargerAmps: 48, installType: "hardwired", voltage: 240,
+          conductor: "copper", wiringMethod: "thhn75", runLengthFt: 50,
+          panelAmps: 200, existingLoadAmps: 65, miPerKwh: 3.2
+        },
+        "100a-24a": {
+          chargerAmps: 24, installType: "hardwired", voltage: 240,
+          conductor: "copper", wiringMethod: "thhn75", runLengthFt: 50,
+          panelAmps: 100, existingLoadAmps: 50, miPerKwh: 3.2
+        }
+      };
+
+      function clampNumber(val, min, max, fallback) {
+        var n = Number(val);
+        if (!Number.isFinite(n)) return fallback;
+        if (n < min) return min;
+        if (n > max) return max;
+        return n;
+      }
+
+      function sanitizeInputs(raw) {
+        var src = raw && typeof raw === "object" ? raw : {};
+        var installType = src.installType === "nema1450" ? "nema1450" : "hardwired";
+        var voltage = Number(src.voltage) === 208 ? 208 : 240;
+        var conductor = src.conductor === "aluminum" ? "aluminum" : "copper";
+        var wiringMethod = src.wiringMethod === "nmb60" ? "nmb60" : "thhn75";
+
+        return {
+          chargerAmps: Math.round(clampNumber(src.chargerAmps, 12, 80, 48)),
+          installType: installType,
+          voltage: voltage,
+          conductor: conductor,
+          wiringMethod: wiringMethod,
+          runLengthFt: clampNumber(src.runLengthFt, 1, 500, 50),
+          panelAmps: clampNumber(src.panelAmps, 60, 400, 200),
+          existingLoadAmps: clampNumber(src.existingLoadAmps, 0, 350, 65),
+          miPerKwh: clampNumber(src.miPerKwh, 1.5, 6.0, 3.2)
+        };
+      }
+
+      function getEffectiveAmpacity(conductor, wiringMethod, awgIndex) {
+        var awg = AWG_ORDER[awgIndex];
+        var tableAmp = AMPACITY[conductor][wiringMethod][awgIndex];
+        var cap = SMALL_CONDUCTOR_CAP[conductor][awg];
+        return cap ? Math.min(tableAmp, cap) : tableAmp;
+      }
+
+      function computeVoltageDrop(amps, voltage, conductor, awg, runLengthFt) {
+        var r = RESISTANCE_PER_1000FT[conductor][awg];
+        var vDropVolts = (2 * amps * r * runLengthFt) / 1000;
+        var vDropPct = (vDropVolts / voltage) * 100;
+        return { vDropVolts: vDropVolts, vDropPct: vDropPct };
+      }
+
+      function calculate(rawInputs) {
+        var inputs = sanitizeInputs(rawInputs);
+        var rawAmps = inputs.chargerAmps;
+        var nemaCapped = inputs.installType === "nema1450" && rawAmps > 40;
+        var effectiveAmps = inputs.installType === "nema1450" ? Math.min(rawAmps, 40) : rawAmps;
+        var gfciRequired = inputs.installType === "nema1450";
+        var hardwiredRequired = effectiveAmps > 40;
+
+        var continuousLoadAmps = effectiveAmps * 1.25;
+        var breakerAmps = BREAKER_SIZES[BREAKER_SIZES.length - 1];
+        for (var i = 0; i < BREAKER_SIZES.length; i++) {
+          if (BREAKER_SIZES[i] >= continuousLoadAmps) {
+            breakerAmps = BREAKER_SIZES[i];
+            break;
+          }
+        }
+
+        var baseIdx = AWG_ORDER.length - 1;
+        for (var j = 0; j < AWG_ORDER.length; j++) {
+          if (getEffectiveAmpacity(inputs.conductor, inputs.wiringMethod, j) >= breakerAmps) {
+            baseIdx = j;
+            break;
+          }
+        }
+        var baseAwg = AWG_ORDER[baseIdx];
+        var baseVdrop = computeVoltageDrop(effectiveAmps, inputs.voltage, inputs.conductor, baseAwg, inputs.runLengthFt);
+
+        var recIdx = baseIdx;
+        var finalVdrop = baseVdrop;
+        var upsizedForVoltageDrop = false;
+
+        while (finalVdrop.vDropPct > 3.0 && recIdx < AWG_ORDER.length - 1) {
+          recIdx++;
+          upsizedForVoltageDrop = true;
+          finalVdrop = computeVoltageDrop(effectiveAmps, inputs.voltage, inputs.conductor, AWG_ORDER[recIdx], inputs.runLengthFt);
+        }
+
+        var recommendedAwg = AWG_ORDER[recIdx];
+        var recommendedAmpacity = AMPACITY[inputs.conductor][inputs.wiringMethod][recIdx];
+
+        var projectedAmps = inputs.existingLoadAmps + effectiveAmps;
+        var panelSafeCap = inputs.panelAmps * 0.80;
+        var headroomAmps = panelSafeCap - projectedAmps;
+        var panelStatus = "Sufficient Headroom";
+        var panelTier = "pass";
+        if (projectedAmps > inputs.panelAmps) {
+          panelStatus = "Exceeds Panel Rating — Upgrade or EVEMS Required";
+          panelTier = "danger";
+        } else if (projectedAmps > panelSafeCap) {
+          panelStatus = "Tight Margin — Consider Load Management or Lower Amps";
+          panelTier = "warn";
+        }
+
+        var powerKw = (effectiveAmps * inputs.voltage) / 1000;
+        var milesPerHour = powerKw * inputs.miPerKwh;
+        var overnight8hMiles = milesPerHour * 8;
+
+        return {
+          inputs: inputs,
+          rawAmps: rawAmps,
+          effectiveAmps: effectiveAmps,
+          nemaCapped: nemaCapped,
+          gfciRequired: gfciRequired,
+          hardwiredRequired: hardwiredRequired,
+          continuousLoadAmps: continuousLoadAmps,
+          breakerAmps: breakerAmps,
+          baseAwg: baseAwg,
+          baseVDropPct: baseVdrop.vDropPct,
+          recommendedAwg: recommendedAwg,
+          recommendedAmpacity: recommendedAmpacity,
+          upsizedForVoltageDrop: upsizedForVoltageDrop,
+          vDropVolts: finalVdrop.vDropVolts,
+          vDropPct: finalVdrop.vDropPct,
+          projectedAmps: projectedAmps,
+          panelSafeCap: panelSafeCap,
+          headroomAmps: headroomAmps,
+          panelStatus: panelStatus,
+          panelTier: panelTier,
+          powerKw: powerKw,
+          milesPerHour: milesPerHour,
+          overnight8hMiles: overnight8hMiles
+        };
+      }
+
+      function formatSpecSheet(res) {
+        var mat = res.inputs.conductor === "copper" ? "Copper (Cu)" : "Aluminum (Al)";
+        var method = res.inputs.wiringMethod === "nmb60" ? "NM-B 60C" : "THHN 75C";
+        var install = res.inputs.installType === "nema1450" ? "NEMA 14-50 Receptacle (GFCI Required)" : "Hardwired EVSE";
+        return [
+          "EV Charger Circuit Spec Sheet (NEC Article 625)",
+          "----------------------------------------------",
+          "Installation: " + install + " at " + res.inputs.voltage + "V",
+          "Effective EVSE Output: " + res.effectiveAmps + " A (125% Load: " + res.continuousLoadAmps.toFixed(1) + " A)",
+          "2-Pole Breaker: " + res.breakerAmps + " A" + (res.gfciRequired ? " (GFCI)" : ""),
+          "Recommended Wire: " + res.recommendedAwg + " AWG " + mat + " (" + method + ", " + res.recommendedAmpacity + " A rated)",
+          "Voltage Drop (" + res.inputs.runLengthFt + " ft): " + res.vDropPct.toFixed(2) + "% (" + res.vDropVolts.toFixed(2) + " V)" + (res.upsizedForVoltageDrop ? " [Upsized from " + res.baseAwg + " AWG]" : ""),
+          "Panel Capacity: " + res.projectedAmps + " A projected on " + res.inputs.panelAmps + " A panel (" + res.panelStatus + ")",
+          "Charging Speed: " + res.powerKw.toFixed(2) + " kW | " + res.milesPerHour.toFixed(1) + " mi per hr (" + Math.round(res.overnight8hMiles) + " mi in 8h)"
+        ].join("\n");
+      }
+
+      globalThis.calcEngine = {
+        BREAKER_SIZES: BREAKER_SIZES,
+        AWG_ORDER: AWG_ORDER,
+        PRESETS: PRESETS,
+        sanitizeInputs: sanitizeInputs,
+        calculate: calculate,
+        formatSpecSheet: formatSpecSheet
+      };
+
+      if (typeof document === "undefined") {
+        return;
+      }
+
+      var els = {
+        chargerAmps: document.getElementById("chargerAmps"),
+        chargerAmpsRange: document.getElementById("chargerAmpsRange"),
+        chargerAmpsDisplay: document.getElementById("chargerAmpsDisplay"),
+        installType: document.getElementById("installType"),
+        voltage: document.getElementById("voltage"),
+        conductor: document.getElementById("conductor"),
+        wiringMethod: document.getElementById("wiringMethod"),
+        runLengthFt: document.getElementById("runLengthFt"),
+        panelAmps: document.getElementById("panelAmps"),
+        existingLoadAmps: document.getElementById("existingLoadAmps"),
+        miPerKwh: document.getElementById("miPerKwh"),
+        panelStatusBanner: document.getElementById("panelStatusBanner"),
+        nemaCapNotice: document.getElementById("nemaCapNotice"),
+        vdropNotice: document.getElementById("vdropNotice"),
+        resBreaker: document.getElementById("resBreaker"),
+        resContinuous: document.getElementById("resContinuous"),
+        resAwg: document.getElementById("resAwg"),
+        resAmpacity: document.getElementById("resAmpacity"),
+        resVdrop: document.getElementById("resVdrop"),
+        resVdropVolts: document.getElementById("resVdropVolts"),
+        resSpeed: document.getElementById("resSpeed"),
+        resPower: document.getElementById("resPower"),
+        specEffectiveAmps: document.getElementById("specEffectiveAmps"),
+        specBaseAwg: document.getElementById("specBaseAwg"),
+        specGfci: document.getElementById("specGfci"),
+        specProjected: document.getElementById("specProjected"),
+        specHeadroom: document.getElementById("specHeadroom"),
+        dockBreaker: document.getElementById("dockBreaker"),
+        dockAwg: document.getElementById("dockAwg"),
+        dockVdrop: document.getElementById("dockVdrop"),
+        copySpecBtn: document.getElementById("copySpecBtn"),
+        copyLinkBtn: document.getElementById("copyLinkBtn"),
+        dockCopyBtn: document.getElementById("dockCopyBtn"),
+        svgPanelText: document.getElementById("svgPanelText"),
+        svgHeadroomText: document.getElementById("svgHeadroomText"),
+        svgBreakerText: document.getElementById("svgBreakerText"),
+        svgGfciText: document.getElementById("svgGfciText"),
+        svgAwgText: document.getElementById("svgAwgText"),
+        svgVdropText: document.getElementById("svgVdropText"),
+        svgEndpointTitle: document.getElementById("svgEndpointTitle"),
+        svgAmpsText: document.getElementById("svgAmpsText"),
+        svgKwText: document.getElementById("svgKwText")
+      };
+
+      var lastResult = null;
+
+      function readInputsFromDom() {
+        return {
+          chargerAmps: els.chargerAmps.value,
+          installType: els.installType.value,
+          voltage: els.voltage.value,
+          conductor: els.conductor.value,
+          wiringMethod: els.wiringMethod.value,
+          runLengthFt: els.runLengthFt.value,
+          panelAmps: els.panelAmps.value,
+          existingLoadAmps: els.existingLoadAmps.value,
+          miPerKwh: els.miPerKwh.value
+        };
+      }
+
+      function writeInputsToDom(inp) {
+        els.chargerAmps.value = inp.chargerAmps;
+        els.chargerAmpsRange.value = inp.chargerAmps;
+        els.installType.value = inp.installType;
+        els.voltage.value = String(inp.voltage);
+        els.conductor.value = inp.conductor;
+        els.wiringMethod.value = inp.wiringMethod;
+        els.runLengthFt.value = inp.runLengthFt;
+        els.panelAmps.value = inp.panelAmps;
+        els.existingLoadAmps.value = inp.existingLoadAmps;
+        els.miPerKwh.value = inp.miPerKwh;
+      }
+
+      function syncUrlFromInputs(inp) {
+        var params = new URLSearchParams();
+        params.set("amps", String(inp.chargerAmps));
+        params.set("type", inp.installType);
+        params.set("v", String(inp.voltage));
+        params.set("cond", inp.conductor);
+        params.set("wire", inp.wiringMethod);
+        params.set("ft", String(inp.runLengthFt));
+        params.set("panel", String(inp.panelAmps));
+        params.set("load", String(inp.existingLoadAmps));
+        params.set("eff", String(inp.miPerKwh));
+        var newUrl = window.location.pathname + "?" + params.toString();
+        window.history.replaceState(null, "", newUrl);
+      }
+
+      function restoreFromUrl() {
+        var params = new URLSearchParams(window.location.search);
+        if (!params.toString()) return null;
+        return sanitizeInputs({
+          chargerAmps: params.get("amps") || 48,
+          installType: params.get("type") || "hardwired",
+          voltage: params.get("v") || 240,
+          conductor: params.get("cond") || "copper",
+          wiringMethod: params.get("wire") || "thhn75",
+          runLengthFt: params.get("ft") || 50,
+          panelAmps: params.get("panel") || 200,
+          existingLoadAmps: params.get("load") || 65,
+          miPerKwh: params.get("eff") || 3.2
+        });
+      }
+
+      function render() {
+        var res = calculate(readInputsFromDom());
+        lastResult = res;
+
+        var matShort = res.inputs.conductor === "copper" ? "Cu" : "Al";
+        var tempLabel = res.inputs.wiringMethod === "nmb60" ? "60°C" : "75°C";
+
+        els.chargerAmpsDisplay.textContent = res.inputs.chargerAmps + " A";
+        els.resBreaker.textContent = res.breakerAmps + " A";
+        els.resContinuous.textContent = "125% Load: " + res.continuousLoadAmps.toFixed(1) + " A";
+        els.resAwg.textContent = res.recommendedAwg + " AWG " + matShort;
+        els.resAmpacity.textContent = "Ampacity: " + res.recommendedAmpacity + " A (" + tempLabel + ")";
+        els.resVdrop.textContent = res.vDropPct.toFixed(2) + "%";
+        els.resVdropVolts.textContent = res.vDropVolts.toFixed(2) + " V at " + res.inputs.runLengthFt + " ft";
+        els.resSpeed.textContent = res.milesPerHour.toFixed(1) + " mi per hr";
+        els.resPower.textContent = res.powerKw.toFixed(2) + " kW (" + Math.round(res.overnight8hMiles) + " mi in 8h)";
+
+        els.specEffectiveAmps.textContent = res.effectiveAmps + " A";
+        els.specBaseAwg.textContent = res.baseAwg + " AWG " + matShort;
+        els.specGfci.textContent = res.gfciRequired ? "Yes (NEC 625.54 / 210.8(F))" : "No (Hardwired)";
+        els.specProjected.textContent = res.projectedAmps + " A of " + res.inputs.panelAmps + " A (80% cap: " + res.panelSafeCap.toFixed(0) + " A)";
+        els.specHeadroom.textContent = (res.headroomAmps >= 0 ? "+" : "") + res.headroomAmps.toFixed(1) + " A";
+
+        els.panelStatusBanner.textContent = res.panelStatus;
+        els.panelStatusBanner.className = "status-banner status-" + res.panelTier;
+
+        if (res.nemaCapped) {
+          els.nemaCapNotice.textContent = "NEMA 14-50 Cap Applied: Receptacle circuits are limited to 80% of 50A (40A continuous). Output capped from " + res.rawAmps + "A to 40A.";
+          els.nemaCapNotice.classList.remove("hidden");
+        } else {
+          els.nemaCapNotice.classList.add("hidden");
+        }
+
+        if (res.upsizedForVoltageDrop) {
+          els.vdropNotice.textContent = "Voltage Drop Upsizing: Base " + res.baseAwg + " AWG " + matShort + " had " + res.baseVDropPct.toFixed(2) + "% drop (> 3.0%). Upsized to " + res.recommendedAwg + " AWG " + matShort + " (" + res.vDropPct.toFixed(2) + "%).";
+          els.vdropNotice.classList.remove("hidden");
+        } else {
+          els.vdropNotice.classList.add("hidden");
+        }
+
+        els.dockBreaker.textContent = res.breakerAmps + " A";
+        els.dockAwg.textContent = res.recommendedAwg + " AWG " + matShort;
+        els.dockVdrop.textContent = res.vDropPct.toFixed(2) + "%";
+
+        els.svgPanelText.textContent = res.inputs.panelAmps + "A Service";
+        els.svgHeadroomText.textContent = "80% Cap: " + res.panelSafeCap.toFixed(0) + "A";
+        els.svgBreakerText.textContent = res.breakerAmps + "A (125% Rule)";
+        els.svgGfciText.textContent = res.gfciRequired ? "GFCI Breaker Req." : "Standard Breaker";
+        els.svgAwgText.textContent = res.recommendedAwg + " AWG " + matShort + " (" + tempLabel + ")";
+        els.svgVdropText.textContent = res.inputs.runLengthFt + " ft | " + res.vDropPct.toFixed(2) + "% V-Drop";
+        els.svgEndpointTitle.textContent = res.inputs.installType === "nema1450" ? "NEMA 14-50 GFCI" : "Hardwired EVSE";
+        els.svgAmpsText.textContent = res.effectiveAmps + "A @ " + res.inputs.voltage + "V";
+        els.svgKwText.textContent = res.powerKw.toFixed(2) + " kW";
+
+        syncUrlFromInputs(res.inputs);
+      }
+
+      function copyWithFeedback(btn, text, defaultLabel) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            btn.textContent = "Copied!";
+            setTimeout(function () { btn.textContent = defaultLabel; }, 1600);
+          });
+        }
+      }
+
+      els.chargerAmpsRange.addEventListener("input", function () {
+        els.chargerAmps.value = els.chargerAmpsRange.value;
+        render();
+      });
+      els.chargerAmps.addEventListener("input", function () {
+        els.chargerAmpsRange.value = els.chargerAmps.value;
+        render();
+      });
+
+      [els.installType, els.voltage, els.conductor, els.wiringMethod, els.runLengthFt, els.panelAmps, els.existingLoadAmps, els.miPerKwh].forEach(function (el) {
+        el.addEventListener("input", render);
+        el.addEventListener("change", render);
+      });
+
+      var presetBtns = document.querySelectorAll(".preset-btn");
+      presetBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var key = btn.getAttribute("data-preset");
+          if (!PRESETS[key]) return;
+          presetBtns.forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          writeInputsToDom(PRESETS[key]);
+          render();
+        });
+      });
+
+      els.copySpecBtn.addEventListener("click", function () {
+        if (lastResult) copyWithFeedback(els.copySpecBtn, formatSpecSheet(lastResult), "Copy Spec Sheet");
+      });
+      els.dockCopyBtn.addEventListener("click", function () {
+        if (lastResult) copyWithFeedback(els.dockCopyBtn, formatSpecSheet(lastResult), "Copy Spec");
+      });
+      els.copyLinkBtn.addEventListener("click", function () {
+        copyWithFeedback(els.copyLinkBtn, window.location.href, "Copy Share Link");
+      });
+
+      var restored = restoreFromUrl();
+      if (restored) {
+        writeInputsToDom(restored);
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>
